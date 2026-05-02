@@ -1,0 +1,43 @@
+name: Test Suite
+
+on: [push, pull_request]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        python-version: ["3.9", "3.11"]
+
+    steps:
+      # Step 1: Checkout code
+      - uses: actions/checkout@v3
+
+      # Step 2: Setup Python
+      - uses: actions/setup-python@v4
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      # Step 3: Install dependencies
+      - name: Install pytest and pytest-mock
+        run: pip install pytest pytest-mock
+        
+
+      # Step 4: Run tests with verbose output
+      - name: Run tests
+        run: pytest tests/ -v --tb=short
+
+      # Step 5: Generate HTML report
+      - name: Generate HTML report
+        run: |
+          pip install pytest-html
+          pytest tests/ --html=report.html --self-contained-html
+
+      # Step 6: Upload report as artifact
+      - name: Upload test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-report-py${{ matrix.python-version }}
+          path: report.html
