@@ -1,4 +1,4 @@
-name: Test Suite
+name: Test Suite "Data-Validation"
 
 on: [push, pull_request]
 
